@@ -1,0 +1,11 @@
+year;title;studios;producers;winner
+2000;Valid 1;Studio;Producer Valid;yes
+abcd;Bad Year;Studio;Producer Valid;yes
+2001;;Studio;Producer Valid;yes
+2002;No Producer;Studio;;yes
+2003;Bad Winner;Studio;Producer Valid;maybe
+2004;Missing Column;Studio;Producer Valid
+
+2005;Valid 2;Studio;Producer Valid;yes
+2005;valid 2;Studio;Producer Valid;yes
+2006;"Unclosed quote;Studio;Producer Valid;yes
