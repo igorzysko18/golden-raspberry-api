@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Fixtures de teste preservam os bytes originais (CRLF, BOM).
+tests/fixtures/*.csv -text
