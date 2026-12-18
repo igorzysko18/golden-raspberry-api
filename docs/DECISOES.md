@@ -59,7 +59,7 @@ Decisões tomadas antes e durante a implementação.
 - Prova: `npm run test:stress` importa 150 MB com o heap do Node limitado a 64 MB. A versão anterior, no mesmo cenário, termina com "JavaScript heap out of memory".
 
 ## D9 — Docker com o CSV como volume (2026-12-18)
-- `Dockerfile` em duas etapas sobre `node:22-bookworm-slim`: a primeira instala as dependências e compila; a segunda leva só `dist`, as dependências de produção e o CSV padrão. Roda com o usuário `node`, sem root.
+- `Dockerfile` em duas etapas sobre a imagem oficial do Node (versão em D11): a primeira instala as dependências e compila; a segunda leva só `dist`, as dependências de produção e o CSV padrão. Roda com o usuário `node`, sem root.
 - A imagem expõe a porta `3000` e tem healthcheck em `GET /imports/latest`; o container só fica saudável depois da importação.
 - O container é iniciado com `node dist/server.js` (e não `npm start`), para receber o SIGTERM e encerrar de forma limpa.
 - `docker-compose.yml` monta a **pasta** do CSV em `/data`, somente leitura. Montar o arquivo isolado falharia quando um editor substitui o arquivo (o container continuaria vendo a versão antiga).
@@ -71,3 +71,9 @@ Decisões tomadas antes e durante a implementação.
 - `--force-recreate` garante que **cada** `npm run dev` crie um container novo e, portanto, leia o CSV de novo, mesmo sem mudança na imagem ou na configuração. Sem ele, o Compose reaproveitaria o container e a importação não rodaria.
 - `docker compose restart api` também relê o CSV, porque o processo reinicia.
 - O modo sem Docker, com recarga ao alterar o código, ficou em `npm run dev:local`. Os scripts `docker:up`, `docker:reload` e `docker:logs` foram removidos para haver um único jeito de rodar; ficou `docker:down` para remover o container.
+
+## D11 — Node.js 26 LTS como versão do projeto (2026-12-18)
+- Versão de referência: Node.js 26 "Lithium", a LTS mais recente. Definida no `.nvmrc` e na imagem Docker (`node:26-trixie-slim`, sobre Debian 13).
+- A versão mínima continua `>=22.12.0` em `engines`, porque 22 e 24 também são LTS e o avaliador pode estar em qualquer uma delas. A suíte inteira, inclusive o teste de carga, passa no 22 e no 26.
+- `@types/node` continua na 22: os tipos refletem a menor versão suportada, para o código não usar por engano uma API que só existe no 26.
+- `better-sqlite3` tem binário pronto para o Node 26 (ABI 147): o `npm install` não precisa compilar nada, nem no Windows.

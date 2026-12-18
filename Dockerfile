@@ -1,8 +1,8 @@
 
-ARG NODE_VERSION=22
+ARG NODE_VERSION=26
 
 # ---------- Build: instala dependências, compila o TypeScript e remove as de desenvolvimento ----------
-FROM node:${NODE_VERSION}-bookworm-slim AS build
+FROM node:${NODE_VERSION}-trixie-slim AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -13,7 +13,7 @@ COPY src ./src
 RUN npm run build && npm prune --omit=dev
 
 # ---------- Runtime: só o necessário para executar ----------
-FROM node:${NODE_VERSION}-bookworm-slim AS runtime
+FROM node:${NODE_VERSION}-trixie-slim AS runtime
 ENV NODE_ENV=production \
     PORT=3000 \
     CSV_FILE_PATH=/data/movielist.csv

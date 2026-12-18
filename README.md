@@ -6,7 +6,7 @@ o **maior** e o **menor** intervalo entre dois prêmios consecutivos.
 
 ## Stack
 
-- Node.js + TypeScript
+- Node.js 26 LTS + TypeScript
 - Express 5
 - SQLite em memória (`better-sqlite3`), sem instalação externa
 - `csv-parse` para leitura do CSV
@@ -15,7 +15,8 @@ o **maior** e o **menor** intervalo entre dois prêmios consecutivos.
 
 ## Pré-requisitos
 
-- Node.js **22.12 ou superior** e npm
+- Node.js **26 LTS** (recomendado; é a versão do `.nvmrc` e da imagem Docker) e npm
+- Também funciona a partir do Node.js 22.12 (a suíte de testes passa no 22 e no 26)
 
 > `better-sqlite3` usa binário nativo pré-compilado para Windows, macOS e Linux. Rode `npm install` na própria
 > máquina; não copie a pasta `node_modules` de outro sistema operacional.
@@ -253,7 +254,8 @@ tests/
   fixtures/          CSVs de cenário
   support/           Utilitário para subir a aplicação nos testes
 data/movielist.csv   CSV da proposta (pasta montada como volume no Docker)
-Dockerfile           Imagem em duas etapas (build e execução)
+Dockerfile           Imagem em duas etapas (build e execução), sobre node:26-trixie-slim
+.nvmrc               Versão do Node.js do projeto (26)
 docker-compose.yml   Serviço da API com a porta e o volume do CSV
 ```
 

@@ -112,6 +112,16 @@ arquivo deve ser lido de novo, por isso a escolha do volume..."
 - Testou o ciclo completo: subir, editar o CSV com a app rodando (dados antigos até reiniciar), Ctrl+C (container
   parado), `npm run dev` de novo (CSV relido) e arquivo substituído + `docker compose restart` (CSV relido).
 
+### 12. Node.js LTS atual
+**Prompt**: "Eu atualize o node na máquina para o LTS, então pode considerar a versão LTS atual também para projeto"
+
+**Resposta da IA**:
+- Confirmou na página oficial de releases que a LTS mais recente é a 26 "Lithium" (26.15.1).
+- Validou o projeto no Node 26 antes de mudar qualquer coisa: o `better-sqlite3` baixou binário pronto (sem
+  compilar), e tipos, lint, os 32 testes e o teste de carga de 150 MB passaram, sem avisos de recurso obsoleto.
+- Definiu o Node 26 como versão do projeto (`.nvmrc` e imagem `node:26-trixie-slim`), mantendo compatibilidade
+  a partir do 22.12 (decisão D11).
+
 ## O que foi conferido manualmente
 - Resultado do CSV oficial comparado com o cálculo feito na fase de análise.
 - Revisão das decisões de regra de negócio antes de qualquer código.
