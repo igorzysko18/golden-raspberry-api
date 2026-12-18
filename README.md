@@ -11,6 +11,7 @@ o **maior** e o **menor** intervalo entre dois prêmios consecutivos.
 - SQLite em memória (`better-sqlite3`), sem instalação externa
 - `csv-parse` para leitura do CSV
 - Vitest + Supertest (somente testes de integração)
+- Docker e Docker Compose (opcional)
 
 ## Pré-requisitos
 
@@ -53,6 +54,61 @@ $env:CSV_FILE_PATH="C:\caminho\outro.csv"; npm start
 
 O CSV deve usar `;` como separador e ter as colunas `year`, `title`, `studios`, `producers` e `winner`
 (em qualquer ordem). Sem essas colunas a aplicação não inicia.
+
+## Docker
+
+Pré-requisito: Docker com Compose v2 (no Windows e no macOS, o Docker Desktop já inclui).
+
+```bash
+npm run docker:up      # gera a imagem, sobe o container e espera a API ficar saudável
+npm run docker:reload  # recria o container e reimporta o CSV atual da pasta montada
+npm run docker:logs    # acompanha os logs do container
+npm run docker:down    # para e remove o container
+```
+
+A API fica em `http://localhost:3000` (a imagem expõe a porta `3000`). O `docker:up` só termina depois que a
+importação acabou e a API respondeu, graças ao healthcheck da imagem.
+
+### CSV como volume
+
+O `docker-compose.yml` monta a pasta `./data` do projeto em `/data` no container, somente leitura. Para usar um
+CSV novo ou editado:
+
+1. Edite o `data/movielist.csv` ou substitua o arquivo.
+2. Rode `npm run docker:reload`.
+
+A importação acontece ao iniciar a aplicação (requisito do enunciado), então recarregar significa recriar o
+container, o que leva poucos segundos. Até lá, a API continua respondendo com os dados carregados antes.
+
+A montagem é da **pasta**, e não do arquivo: muitos editores salvam gravando um arquivo novo no lugar do antigo,
+e a montagem de um arquivo isolado continuaria apontando para a versão anterior.
+
+Variáveis opcionais, lidas do terminal ou de um arquivo `.env` ao lado do `docker-compose.yml`:
+
+| Variável   | Padrão          | Descrição                                     |
+| ---------- | --------------- | --------------------------------------------- |
+| `API_PORT` | `3000`          | Porta do computador ligada à API              |
+| `CSV_DIR`  | `./data`        | Pasta do computador montada em `/data`        |
+| `CSV_FILE` | `movielist.csv` | Nome do CSV dentro dessa pasta                |
+
+Exemplo usando outra pasta e outro arquivo:
+
+```bash
+# Linux/macOS
+CSV_DIR=/caminho/csvs CSV_FILE=outro.csv npm run docker:reload
+```
+
+```powershell
+# Windows (PowerShell)
+$env:CSV_DIR="C:\caminho\csvs"; $env:CSV_FILE="outro.csv"; npm run docker:reload
+```
+
+Sem o Compose, a imagem também funciona sozinha. Sem volume, ela usa o CSV embutido:
+
+```bash
+docker build -t golden-raspberry-api .
+docker run --rm -p 3000:3000 -v "$(pwd)/data:/data:ro" golden-raspberry-api
+```
 
 ## Como rodar os testes
 
@@ -193,7 +249,9 @@ tests/
   stress/            Teste de carga (npm run test:stress)
   fixtures/          CSVs de cenário
   support/           Utilitário para subir a aplicação nos testes
-data/movielist.csv   CSV da proposta
+data/movielist.csv   CSV da proposta (pasta montada como volume no Docker)
+Dockerfile           Imagem em duas etapas (build e execução)
+docker-compose.yml   Serviço da API com a porta e o volume do CSV
 ```
 
 ### Modelo de dados

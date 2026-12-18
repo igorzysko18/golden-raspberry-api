@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+.git
+.env
+tests
+docs
+*.md
+.editorconfig
+.gitattributes
+.gitignore
+eslint.config.mjs
+vitest*.mts
+Dockerfile
+docker-compose.yml
+.dockerignore

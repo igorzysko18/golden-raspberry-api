@@ -80,6 +80,28 @@ por stream, proponha essa solução."
   `npm run test:stress`.
 - Rodou a versão anterior no mesmo cenário do teste de carga para confirmar que ela falhava por falta de memória.
 
+### 9. Curl no README e publicação no GitHub
+**Prompts**: "No readme, adicione o curl das requests." / "Crie o repositório no nosso github e suba o nosso projeto."
+
+**Resposta da IA**:
+- Adicionou ao README os `curl` de cada endpoint e dos erros `404`/`405`, conferidos com o servidor no ar.
+- Perguntou a visibilidade e o nome do repositório (escolhidos: público, `golden-raspberry-api`).
+- Como a criação pela API não era permitida na sessão, eu criei o repositório vazio e a IA enviou o código em
+  5 commits agrupados por etapa, depois de rodar lint e testes numa cópia limpa.
+
+### 10. Docker
+**Prompt**: "Monte um dockerFile, considerando o csv como volume para podermos recarregar o mesmo quando o arquivo
+for modificado/trocado. O docker deve ser executado via comando npm da nossa aplicação. Lembre de expor a porta da api"
+
+**Resposta da IA**:
+- Criou `Dockerfile` em duas etapas, `docker-compose.yml` com a pasta do CSV como volume, `.dockerignore` e os
+  scripts `docker:up`, `docker:reload`, `docker:logs` e `docker:down` (decisão D9).
+- Escolheu montar a pasta e não o arquivo, para que um CSV substituído por um editor seja visto pelo container.
+- Testou com `npm run docker:up` e `docker:reload`: CSV padrão, pasta externa, arquivo editado e substituído,
+  troca de arquivo por `CSV_FILE`, troca de porta por `API_PORT`, imagem sem volume e encerramento limpo.
+- Como o Docker Hub estava bloqueado no ambiente da IA, o teste usou uma imagem base local equivalente
+  (Node 22 sobre glibc). O `Dockerfile` entregue usa a imagem oficial `node:22-bookworm-slim`.
+
 ## O que foi conferido manualmente
 - Resultado do CSV oficial comparado com o cálculo feito na fase de análise.
 - Revisão das decisões de regra de negócio antes de qualquer código.

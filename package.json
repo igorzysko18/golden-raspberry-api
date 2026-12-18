@@ -15,7 +15,11 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:stress": "npm run build && vitest run --config vitest.stress.config.mts"
+    "test:stress": "npm run build && vitest run --config vitest.stress.config.mts",
+    "docker:up": "docker compose up --build --detach --wait",
+    "docker:reload": "docker compose up --detach --wait --force-recreate api",
+    "docker:logs": "docker compose logs --follow api",
+    "docker:down": "docker compose down"
   },
   "dependencies": {
     "better-sqlite3": "^12.11.1",

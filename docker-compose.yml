@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    image: golden-raspberry-api
+    container_name: golden-raspberry-api
+    ports:
+      # Porta do host (API_PORT, padrão 3000) -> porta da API no container.
+      - "${API_PORT:-3000}:3000"
+    environment:
+      CSV_FILE_PATH: /data/${CSV_FILE:-movielist.csv}
+    volumes:
+      # Monta a PASTA, não o arquivo: assim um CSV editado ou substituído no host
+      # aparece no container. Somente leitura: a API nunca altera o CSV.
+      - ${CSV_DIR:-./data}:/data:ro
+    restart: unless-stopped

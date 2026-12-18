@@ -57,3 +57,11 @@ Decisões tomadas antes e durante a implementação.
 - `:memory:` continua o padrão (requisito do enunciado). `DATABASE_FILE` grava o SQLite em disco para arquivos maiores que a RAM; as tabelas da aplicação são recriadas a cada inicialização.
 - O servidor continua subindo só depois da importação, para não responder `503` a quem chamar a API logo após a inicialização.
 - Prova: `npm run test:stress` importa 150 MB com o heap do Node limitado a 64 MB. A versão anterior, no mesmo cenário, termina com "JavaScript heap out of memory".
+
+## D9 — Docker com o CSV como volume (2026-12-18)
+- `Dockerfile` em duas etapas sobre `node:22-bookworm-slim`: a primeira instala as dependências e compila; a segunda leva só `dist`, as dependências de produção e o CSV padrão. Roda com o usuário `node`, sem root.
+- A imagem expõe a porta `3000` e tem healthcheck em `GET /imports/latest`; o container só fica saudável depois da importação.
+- O container é iniciado com `node dist/server.js` (e não `npm start`), para receber o SIGTERM e encerrar de forma limpa.
+- `docker-compose.yml` monta a **pasta** do CSV em `/data`, somente leitura. Montar o arquivo isolado falharia quando um editor substitui o arquivo (o container continuaria vendo a versão antiga).
+- Recarregar = recriar o container (`npm run docker:reload`), porque a importação acontece ao iniciar (requisito do enunciado). Não foi implementada recarga automática ao detectar mudança no arquivo: no Docker Desktop do Windows, os eventos de alteração de arquivo nem sempre chegam ao container.
+- Scripts npm: `docker:up`, `docker:reload`, `docker:logs`, `docker:down`. Porta, pasta e nome do CSV são configuráveis por `API_PORT`, `CSV_DIR` e `CSV_FILE`.
