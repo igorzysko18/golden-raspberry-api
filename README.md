@@ -28,7 +28,10 @@ npm run build
 npm start
 ```
 
-A API sobe em `http://localhost:3000`. Para desenvolvimento, com recarga automática: `npm run dev`.
+A API sobe em `http://localhost:3000`.
+
+Para desenvolver, o padrão é rodar com Docker: `npm run dev` (veja [Docker](#docker)). Sem Docker, com recarga
+automática ao alterar o código: `npm run dev:local`.
 
 Variáveis de ambiente opcionais:
 
@@ -60,14 +63,14 @@ O CSV deve usar `;` como separador e ter as colunas `year`, `title`, `studios`, 
 Pré-requisito: Docker com Compose v2 (no Windows e no macOS, o Docker Desktop já inclui).
 
 ```bash
-npm run docker:up      # gera a imagem, sobe o container e espera a API ficar saudável
-npm run docker:reload  # recria o container e reimporta o CSV atual da pasta montada
-npm run docker:logs    # acompanha os logs do container
-npm run docker:down    # para e remove o container
+npm run dev           # gera a imagem e sobe a API em container, com os logs no terminal (Ctrl+C para parar)
+npm run docker:down   # remove o container
 ```
 
-A API fica em `http://localhost:3000` (a imagem expõe a porta `3000`). O `docker:up` só termina depois que a
-importação acabou e a API respondeu, graças ao healthcheck da imagem.
+A API fica em `http://localhost:3000` (a imagem expõe a porta `3000`).
+
+**Cada `npm run dev` recria o container e lê o CSV de novo.** Em outro terminal, `docker compose restart api`
+reinicia a aplicação e também relê o arquivo.
 
 ### CSV como volume
 
@@ -75,10 +78,10 @@ O `docker-compose.yml` monta a pasta `./data` do projeto em `/data` no container
 CSV novo ou editado:
 
 1. Edite o `data/movielist.csv` ou substitua o arquivo.
-2. Rode `npm run docker:reload`.
+2. Reinicie a aplicação: Ctrl+C e `npm run dev` de novo (ou `docker compose restart api`).
 
-A importação acontece ao iniciar a aplicação (requisito do enunciado), então recarregar significa recriar o
-container, o que leva poucos segundos. Até lá, a API continua respondendo com os dados carregados antes.
+A importação acontece ao iniciar a aplicação (requisito do enunciado): enquanto ela não é reiniciada, a API
+continua respondendo com os dados já carregados.
 
 A montagem é da **pasta**, e não do arquivo: muitos editores salvam gravando um arquivo novo no lugar do antigo,
 e a montagem de um arquivo isolado continuaria apontando para a versão anterior.
@@ -95,12 +98,12 @@ Exemplo usando outra pasta e outro arquivo:
 
 ```bash
 # Linux/macOS
-CSV_DIR=/caminho/csvs CSV_FILE=outro.csv npm run docker:reload
+CSV_DIR=/caminho/csvs CSV_FILE=outro.csv npm run dev
 ```
 
 ```powershell
 # Windows (PowerShell)
-$env:CSV_DIR="C:\caminho\csvs"; $env:CSV_FILE="outro.csv"; npm run docker:reload
+$env:CSV_DIR="C:\caminho\csvs"; $env:CSV_FILE="outro.csv"; npm run dev
 ```
 
 Sem o Compose, a imagem também funciona sozinha. Sem volume, ela usa o CSV embutido:

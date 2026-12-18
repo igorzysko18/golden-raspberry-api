@@ -102,6 +102,16 @@ for modificado/trocado. O docker deve ser executado via comando npm da nossa apl
 - Como o Docker Hub estava bloqueado no ambiente da IA, o teste usou uma imagem base local equivalente
   (Node 22 sobre glibc). O `Dockerfile` entregue usa a imagem oficial `node:22-bookworm-slim`.
 
+### 11. `npm run dev` com Docker
+**Prompt**: "Padronize com npm run dev para rodar o container do docker, sempre que reiniciarmos a aplicação o
+arquivo deve ser lido de novo, por isso a escolha do volume..."
+
+**Resposta da IA**:
+- `npm run dev` passou a subir o container com `--force-recreate`, para que toda execução leia o CSV de novo
+  (decisão D10). O modo local foi para `npm run dev:local`.
+- Testou o ciclo completo: subir, editar o CSV com a app rodando (dados antigos até reiniciar), Ctrl+C (container
+  parado), `npm run dev` de novo (CSV relido) e arquivo substituído + `docker compose restart` (CSV relido).
+
 ## O que foi conferido manualmente
 - Resultado do CSV oficial comparado com o cálculo feito na fase de análise.
 - Revisão das decisões de regra de negócio antes de qualquer código.

@@ -63,5 +63,11 @@ Decisões tomadas antes e durante a implementação.
 - A imagem expõe a porta `3000` e tem healthcheck em `GET /imports/latest`; o container só fica saudável depois da importação.
 - O container é iniciado com `node dist/server.js` (e não `npm start`), para receber o SIGTERM e encerrar de forma limpa.
 - `docker-compose.yml` monta a **pasta** do CSV em `/data`, somente leitura. Montar o arquivo isolado falharia quando um editor substitui o arquivo (o container continuaria vendo a versão antiga).
-- Recarregar = recriar o container (`npm run docker:reload`), porque a importação acontece ao iniciar (requisito do enunciado). Não foi implementada recarga automática ao detectar mudança no arquivo: no Docker Desktop do Windows, os eventos de alteração de arquivo nem sempre chegam ao container.
-- Scripts npm: `docker:up`, `docker:reload`, `docker:logs`, `docker:down`. Porta, pasta e nome do CSV são configuráveis por `API_PORT`, `CSV_DIR` e `CSV_FILE`.
+- Recarregar = reiniciar a aplicação, porque a importação acontece ao iniciar (requisito do enunciado); ver D10. Não foi implementada recarga automática ao detectar mudança no arquivo: no Docker Desktop do Windows, os eventos de alteração de arquivo nem sempre chegam ao container.
+- Porta, pasta e nome do CSV são configuráveis por `API_PORT`, `CSV_DIR` e `CSV_FILE`.
+
+## D10 — `npm run dev` roda a aplicação no Docker (2026-12-18)
+- `npm run dev` = `docker compose up --build --force-recreate`: sobe a API em container, com os logs no terminal; Ctrl+C para o container.
+- `--force-recreate` garante que **cada** `npm run dev` crie um container novo e, portanto, leia o CSV de novo, mesmo sem mudança na imagem ou na configuração. Sem ele, o Compose reaproveitaria o container e a importação não rodaria.
+- `docker compose restart api` também relê o CSV, porque o processo reinicia.
+- O modo sem Docker, com recarga ao alterar o código, ficou em `npm run dev:local`. Os scripts `docker:up`, `docker:reload` e `docker:logs` foram removidos para haver um único jeito de rodar; ficou `docker:down` para remover o container.
